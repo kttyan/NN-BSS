@@ -1,0 +1,57 @@
+extends layout
+
+block styles
+  style.
+    .scroll-buttons {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 1000;
+    }
+
+block content
+  nav(aria-label="breadcrumb")
+    ol.breadcrumb
+      li.breadcrumb-item: a(href="/") トップ
+      li.breadcrumb-item: a(href="/bord-all") 板一覧
+      li.breadcrumb-item.active(aria-current="page") #{currentThread.title}
+
+  h2.mb-4.h3 #{currentThread.title}
+
+  //- レス一覧のループ表示
+  div.mb-5
+    each post, index in posts
+      div.card.mb-3.shadow-sm
+        div.card-header.bg-transparent.d-flex.justify-content-between.pt-2.pb-2
+          span.fw-bold #{index + 1}: #{post.postedBy}
+          span.text-muted.small #{post.createdAt}
+        div.card-body.py-2
+          p.card-text(style="white-space: pre-wrap;")= post.message
+        
+        //- 作成者本人、または管理人(admin)の場合のみ削除ボタンを表示
+        if currentUser === post.postedBy || currentUser === 'admin'
+          div.card-footer.bg-transparent.border-top-0.text-end.pb-3
+            form(action=`/posts/delete` method="post")
+              input(type="hidden" name="postId" value=`${post.id}`)
+              input(type="hidden" name="threadId" value=`${currentThread.id}`)
+              input(type="hidden" name="csrfToken" value=csrfToken)
+              button.btn.btn-sm.btn-outline-danger(type="submit") このレスを削除
+
+  //- 書き込みフォーム
+  div.card.mb-5.shadow-sm.border-primary#bottom
+    div.card-header レスを書き込む
+    div.card-body
+      form(action="/posts" method="post")
+        input(type="hidden" name="threadId" value=`${currentThread.id}`)
+        input(type="hidden" name="csrfToken" value=csrfToken)
+        div.mb-3
+          textarea.form-control#message(name="message" rows="4" required)
+        button.btn.btn-primary.w-100(type="submit") 書き込む
+
+  //- スクロールボタン
+  div.scroll-buttons
+    a.btn.btn-secondary.shadow.opacity-75(href="#top") ▲ 上へ
+    a.btn.btn-secondary.shadow.opacity-75(href="#bottom") ▼ 下へ

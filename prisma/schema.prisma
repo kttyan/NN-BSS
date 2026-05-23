@@ -1,0 +1,34 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// クライアントの自動生成設定
+generator client {
+  provider = "prisma-client-js"
+}
+
+// データベースの接続設定（PostgreSQLを想定）
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. 板（スレッド）のテーブル
+model Thread {
+  id        Int      @id @default(autoincrement())
+  title     String
+  tag       String
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  posts     Post[]   // Postとのリレーション（1対多）
+}
+
+// 2. レス（書き込み）のテーブル
+model Post {
+  id        Int      @id @default(autoincrement())
+  message   String
+  postedBy  String
+  threadId  Int      // どの板への書き込みか
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade) // 板が消えたらレスも消える設定
+  createdAt DateTime @default(now())
+}

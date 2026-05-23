@@ -1,0 +1,30 @@
+extends layout
+
+block content
+  div.card.mb-5.shadow-sm
+    div.card-header.bg-primary.text-white 新しい板（スレッド）を作成する
+    div.card-body
+      form(action="/threads" method="post")
+        input(type="hidden" name="csrfToken" value=csrfToken)
+        div.mb-3
+          label.form-label(for="title") 板のタイトル
+          input.form-control#title(type="text" name="title" required)
+        div.mb-3
+          label.form-label(for="tag") タグ（カンマ区切りで複数可・任意）
+          input.form-control#tag(type="text" name="tag" placeholder="例: ゲーム, 攻略, 初心者")
+        button.btn.btn-primary(type="submit") 板を作成
+
+  h2.mb-3.h4 新着の板一覧
+  div.list-group.shadow-sm.mb-3
+    //- サーバーから渡された threads の配列をループ処理
+    each thread in threads
+      a.list-group-item.list-group-item-action.d-flex.justify-content-between.align-items-center(
+        href=`/threads/${thread.id}`
+        )
+        div
+          h5.mb-1 #{thread.title}
+          small.text-muted タグ: #{thread.tag}
+        span.badge.bg-secondary.rounded-pill レスを開く
+
+  div.text-end.mb-5
+    a.btn.btn-outline-primary(href="/bord-all") すべての板一覧を見る ＞

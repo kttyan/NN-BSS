@@ -1,0 +1,32 @@
+extends layout
+
+block content
+  h2.mb-4.h3 すべての板一覧
+
+  div.card.mb-4.shadow-sm
+    div.card-body
+      form.d-flex.gap-2(action="/bord-all" method="get")
+        input.form-control(type="text" name="searchTag" placeholder="タグで絞り込み")
+        button.btn.btn-outline-success.text-nowrap(type="submit") 検索
+
+  div.row.row-cols-1.row-cols-md-2.g-4.mb-5
+    //- 全ての板をループ
+    each thread in threads
+      div.col
+        div.card.h-100.shadow-sm
+          div.card-body
+            h5.card-title
+              a.text-decoration-none(href=`/threads/${thread.id}`) #{thread.title}
+            p.card-text.text-muted.small.mb-2 作成者: #{thread.createdBy}
+            span.badge.bg-info.text-dark #{thread.tag}
+          
+          //- 板のフッター（更新時間と、条件付きの削除ボタン）
+          div.card-footer.bg-transparent.d-flex.justify-content-between.align-items-center
+            small.text-muted 最終更新: #{thread.updatedAt}
+            
+            //- 板の作成者か、管理人のみ板ごと削除できる
+            if currentUser === thread.createdBy || currentUser === 'admin'
+              form(action=`/threads/delete` method="post" class="m-0")
+                input(type="hidden" name="threadId" value=`${thread.id}`)
+                input(type="hidden" name="csrfToken" value=csrfToken)
+                button.btn.btn-sm.btn-danger(type="submit") 板を削除
